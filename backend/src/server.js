@@ -10,6 +10,10 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
+// URL routes
+app.use("/api/urls", urlRoutes);
+
+// Health check
 app.get("/health", async (req, res) => {
     try {
         const result = await pool.query("SELECT NOW()");
