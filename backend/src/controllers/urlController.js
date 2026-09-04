@@ -5,7 +5,7 @@ async function createUrl(req, res) {
     try {
         console.log("Request body:", req.body);
 
-        const { url } = req.body;
+        const { url,expiresAt  } = req.body;
 
         if (!url) {
             return res.status(400).json({
@@ -23,7 +23,8 @@ async function createUrl(req, res) {
         const result = await urlService.createUrl(
             id,
             shortCode,
-            url
+            url,
+            expiresAt || null
         );
 
         return res.status(201).json({
@@ -60,6 +61,16 @@ const redirectUrl = async (req, res) => {
             });
         }
 
+         if (
+            originalUrl.expires_at &&
+            new Date(originalUrl.expires_at) <= new Date()
+        ) {
+            return res.status(410).json({
+                message: "Short URL has expired"
+            });
+        }
+
+
         await urlService.incrementClickCount(shortCode);
         return res.redirect(302, originalUrl);
 
@@ -91,7 +102,8 @@ async function getAnalytics(req, res) {
                 shortCode: analytics.short_code,
                 originalUrl: analytics.original_url,
                 clicks: analytics.click_count,
-                createdAt: analytics.created_at
+                createdAt: analytics.created_at,
+                expiresAt: analytics.expires_at
             }
         });
 

@@ -10,21 +10,23 @@ async function getNextId() {
     return Number(result.rows[0].id);
 }
 
-async function createUrl(id, shortCode, originalUrl) {
+async function createUrl(id, shortCode, originalUrl, expiresAt) {
     const query = `
         INSERT INTO urls (
             id,
             short_code,
-            original_url
+            original_url,
+            expires_at
         )
-        VALUES ($1, $2, $3)
+        VALUES ($1, $2, $3, $4)
         RETURNING *;
     `;
 
     const values = [
         id,
         shortCode,
-        originalUrl
+        originalUrl,
+        expiresAt
     ];
 
     const result = await pool.query(query, values);
@@ -32,11 +34,10 @@ async function createUrl(id, shortCode, originalUrl) {
     return result.rows[0];
 }
 
-
 // NEW
 async function getOriginalUrl(shortCode) {
     const query = `
-        SELECT original_url
+        SELECT original_url, expires_at
         FROM urls
         WHERE short_code = $1;
     `;
@@ -74,7 +75,8 @@ async function getUrlAnalytics(shortCode) {
             short_code,
             original_url,
             click_count,
-            created_at
+            created_at,
+            expires_at
         FROM urls
         WHERE short_code = $1;
     `;
