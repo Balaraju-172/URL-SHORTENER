@@ -5,7 +5,7 @@ async function createUrl(req, res) {
     try {
         console.log("Request body:", req.body);
 
-        const { url,expiresAt  } = req.body;
+        const { url,customCode, expiresAt } = req.body;
 
         if (!url) {
             return res.status(400).json({
@@ -13,11 +13,41 @@ async function createUrl(req, res) {
             });
         }
 
-        // Get unique ID from PostgreSQL sequence
-        const id = await urlService.getNextId();
+               let id;
+        let shortCode;
 
-        // Convert ID to Base62
-        const shortCode = encodeBase62(id);
+        // ==============================
+        // CUSTOM SHORT CODE
+        // ==============================
+        if (customCode) {
+
+            // Check if custom code already exists
+            const existing = await urlService.checkShortCodeExists(customCode);
+
+            if (existing) {
+                return res.status(409).json({
+                    message: "Custom short code already exists"
+                });
+            }
+
+            // Generate ID for database
+            id = await urlService.getNextId();
+
+            // Use user's custom code
+            shortCode = customCode;
+
+        } 
+        // ==============================
+        // AUTOMATIC SHORT CODE
+        // ==============================
+        else {
+
+            id = await urlService.getNextId();
+
+            // Generate Base62 code
+            shortCode = encodeBase62(id);
+        }
+        // Get unique ID from PostgreSQL sequence
         
          const exists = await urlService.checkShortCodeExists(shortCode);
 
