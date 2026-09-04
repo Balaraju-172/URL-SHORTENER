@@ -46,6 +46,33 @@ async function createUrl(req, res) {
     }
 }
 
+
+// GET redirect API
+const redirectUrl = async (req, res) => {
+    try {
+        const { shortCode } = req.params;
+
+        const originalUrl = await urlService.getOriginalUrl(shortCode);
+
+        if (!originalUrl) {
+            return res.status(404).json({
+                message: "Short URL not found"
+            });
+        }
+
+        return res.redirect(302, originalUrl);
+
+    } catch (error) {
+        console.error("Redirect URL Error:", error);
+
+        return res.status(500).json({
+            message: "Something went wrong"
+        });
+    }
+};
+
+
 module.exports = {
-    createUrl
+    createUrl,
+    redirectUrl
 };

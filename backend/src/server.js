@@ -13,6 +13,39 @@ app.use(express.json());
 // URL routes
 app.use("/api/urls", urlRoutes);
 
+
+// GET API - Redirect short URL
+app.get("/api/urls/:shortCode", async (req, res) => {
+    try {
+        const { shortCode } = req.params;
+
+        const result = await pool.query(
+            `
+            SELECT original_url
+            FROM urls
+            WHERE short_code = $1
+            `,
+            [shortCode]
+        );
+
+        if (result.rows.length === 0) {
+            return res.status(404).json({
+                message: "Short URL not found"
+            });
+        }
+
+        return res.redirect(302, result.rows[0].original_url);
+
+    } catch (error) {
+        console.error("Redirect URL Error:", error);
+
+        return res.status(500).json({
+            message: "Something went wrong"
+        });
+    }
+});
+
+
 // Health check
 app.get("/health", async (req, res) => {
     try {
@@ -32,6 +65,7 @@ app.get("/health", async (req, res) => {
         });
     }
 });
+
 
 const PORT = process.env.PORT || 5000;
 

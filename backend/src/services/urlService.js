@@ -32,7 +32,27 @@ async function createUrl(id, shortCode, originalUrl) {
     return result.rows[0];
 }
 
+
+// NEW
+async function getOriginalUrl(shortCode) {
+    const query = `
+        SELECT original_url
+        FROM urls
+        WHERE short_code = $1;
+    `;
+
+    const result = await pool.query(query, [shortCode]);
+
+    if (result.rows.length === 0) {
+        return null;
+    }
+
+    return result.rows[0].original_url;
+}
+
+
 module.exports = {
     getNextId,
-    createUrl
+    createUrl,
+    getOriginalUrl
 };
