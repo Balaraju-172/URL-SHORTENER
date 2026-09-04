@@ -141,7 +141,8 @@ async function getAnalytics(req, res) {
                 originalUrl: analytics.original_url,
                 clicks: analytics.click_count,
                 createdAt: analytics.created_at,
-                expiresAt: analytics.expires_at
+                expiresAt: analytics.expires_at,
+                lastClickedAt: analytics.last_clicked_at
             }
         });
 
