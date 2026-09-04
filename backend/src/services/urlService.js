@@ -50,9 +50,48 @@ async function getOriginalUrl(shortCode) {
     return result.rows[0].original_url;
 }
 
+async function incrementClickCount(shortCode) {
+    const query = `
+        UPDATE urls
+        SET click_count = click_count + 1
+        WHERE short_code = $1
+        RETURNING click_count;
+    `;
+
+    const result = await pool.query(query, [shortCode]);
+
+    if (result.rows.length === 0) {
+        return null;
+    }
+
+    return result.rows[0].click_count;
+}
+
+async function getUrlAnalytics(shortCode) {
+    const query = `
+        SELECT
+            id,
+            short_code,
+            original_url,
+            click_count,
+            created_at
+        FROM urls
+        WHERE short_code = $1;
+    `;
+
+    const result = await pool.query(query, [shortCode]);
+
+    if (result.rows.length === 0) {
+        return null;
+    }
+
+    return result.rows[0];
+}
 
 module.exports = {
     getNextId,
     createUrl,
-    getOriginalUrl
+    getOriginalUrl,
+    incrementClickCount,
+    getUrlAnalytics
 };

@@ -3,7 +3,8 @@ const router = express.Router();
 
 const {
     createUrl,
-    redirectUrl
+    redirectUrl,
+    getAnalytics
 } = require("../controllers/urlController");
 
 
@@ -13,5 +14,5 @@ router.post("/", createUrl);
 // GET
 router.get("/:shortCode", redirectUrl);
 
-
+router.get("/:shortCode/analytics", getAnalytics);
 module.exports = router;

@@ -45,6 +45,51 @@ app.get("/api/urls/:shortCode", async (req, res) => {
     }
 });
 
+app.get("/api/urls/:shortCode/analytics", async (req, res) => {
+    try {
+        const { shortCode } = req.params;
+
+        const query = `
+            SELECT
+                id,
+                short_code,
+                original_url,
+                click_count,
+                created_at
+            FROM urls
+            WHERE short_code = $1;
+        `;
+
+        const result = await pool.query(query, [shortCode]);
+
+        if (result.rows.length === 0) {
+            return res.status(404).json({
+                message: "Short URL not found"
+            });
+        }
+
+        const url = result.rows[0];
+
+        return res.status(200).json({
+            message: "Analytics fetched successfully",
+            data: {
+                id: url.id,
+                shortCode: url.short_code,
+                originalUrl: url.original_url,
+                clicks: url.click_count,
+                createdAt: url.created_at
+            }
+        });
+
+    } catch (error) {
+        console.error("Analytics Error:", error);
+
+        return res.status(500).json({
+            message: "Internal server error"
+        });
+    }
+});
+
 
 // Health check
 app.get("/health", async (req, res) => {

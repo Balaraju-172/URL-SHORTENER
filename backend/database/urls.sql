@@ -3,5 +3,8 @@ CREATE TABLE urls (
     short_code VARCHAR(20) UNIQUE NOT NULL,
     original_url TEXT NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    expires_at TIMESTAMP
+    expires_at TIMESTAMP,
 );
+
+ALTER TABLE urls
+ADD COLUMN click_count INT DEFAULT 0;

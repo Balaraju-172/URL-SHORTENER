@@ -60,6 +60,7 @@ const redirectUrl = async (req, res) => {
             });
         }
 
+        await urlService.incrementClickCount(shortCode);
         return res.redirect(302, originalUrl);
 
     } catch (error) {
@@ -71,8 +72,41 @@ const redirectUrl = async (req, res) => {
     }
 };
 
+async function getAnalytics(req, res) {
+    try {
+        const { shortCode } = req.params;
+
+        const analytics = await urlService.getUrlAnalytics(shortCode);
+
+        if (!analytics) {
+            return res.status(404).json({
+                message: "Short URL not found"
+            });
+        }
+
+        return res.status(200).json({
+            message: "Analytics fetched successfully",
+            data: {
+                id: analytics.id,
+                shortCode: analytics.short_code,
+                originalUrl: analytics.original_url,
+                clicks: analytics.click_count,
+                createdAt: analytics.created_at
+            }
+        });
+
+    } catch (error) {
+        console.error("Analytics Error:", error);
+
+        return res.status(500).json({
+            message: "Internal server error"
+        });
+    }
+}
+
 
 module.exports = {
     createUrl,
-    redirectUrl
+    redirectUrl,
+    getAnalytics
 };
