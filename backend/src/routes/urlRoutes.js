@@ -7,9 +7,14 @@ const {
     getAnalytics
 } = require("../controllers/urlController");
 
+const {
+    generateQRCode
+} = require("../controllers/qrController");
 
 // POST
 router.post("/", createUrl);
+
+router.get("/:shortCode/qr", generateQRCode);
 
 // GET
 router.get("/:shortCode", redirectUrl);
