@@ -90,10 +90,24 @@ async function getUrlAnalytics(shortCode) {
     return result.rows[0];
 }
 
+async function checkShortCodeExists(shortCode) {
+    const query = `
+        SELECT 1
+        FROM urls
+        WHERE short_code = $1
+        LIMIT 1;
+    `;
+
+    const result = await pool.query(query, [shortCode]);
+
+    return result.rows.length > 0;
+}
+
 module.exports = {
     getNextId,
     createUrl,
     getOriginalUrl,
     incrementClickCount,
-    getUrlAnalytics
+    getUrlAnalytics,
+    checkShortCodeExists
 };

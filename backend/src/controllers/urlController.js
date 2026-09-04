@@ -18,6 +18,14 @@ async function createUrl(req, res) {
 
         // Convert ID to Base62
         const shortCode = encodeBase62(id);
+        
+         const exists = await urlService.checkShortCodeExists(shortCode);
+
+        if (exists) {
+            return res.status(409).json({
+                message: "Short code already exists"
+            });
+        }
 
         // Insert URL with ID + short code
         const result = await urlService.createUrl(
